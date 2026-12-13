@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cloud Lite</title>
+<style>
+:root{--bg:#10141b;--card:#1a212c;--card2:#252e3d;--line:#2b3547;--tx:#e9edf3;--mut:#8f9bb0;--ac:#f2b24c;--ok:#4cc38a;--bad:#ff7070}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+input,select,button{font:inherit;color:inherit}
+button,.btn{background:var(--card2);border:0;border-radius:10px;padding:9px 13px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.pri{background:var(--ac);color:#1b1305;font-weight:600}
+button.bad,.bad{color:var(--bad)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;padding:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;color:var(--ac)}
+header input{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:10px}
+.tab{white-space:nowrap}.tab.on{background:var(--ac);color:#1b1305;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#667;margin-right:7px}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+#store{padding:0 12px;color:var(--mut);font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0}.bar b{display:block;height:100%;background:var(--ac)}
+#cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 2px;background:var(--card);font-size:13px}
+.cat b{font-size:24px;font-weight:400}.cat small{color:var(--mut);font-size:12px}
+.cat.on{background:var(--ac);color:#1b1305;font-weight:600}.cat.on small{color:#1b1305b0}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:2px 10px 8px}#chips button{padding:5px 12px;font-size:13px;white-space:nowrap}
+#crumb{padding:4px 12px;color:var(--mut);word-break:break-all}#crumb a{color:var(--ac);cursor:pointer}
+#tools{display:flex;gap:8px;padding:6px 10px;align-items:center}
+#tools select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;padding:10px}
+.it{position:relative;background:var(--card);border-radius:12px;overflow:hidden}
+.it .main{width:100%;background:none;padding:0;text-align:left;display:block;border-radius:0}
+.th{aspect-ratio:1;background:#0c1017;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}.ic{font-size:44px}
+.th em{position:absolute;right:6px;bottom:6px;background:#000a;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:12px}
+.nm{padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{padding:0 8px 8px;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn{position:absolute;top:4px;right:4px;background:#000b;padding:2px 10px;border-radius:14px}
+.grid.list{grid-template-columns:1fr}
+.grid.list .main{display:flex;align-items:center;gap:10px;padding:6px 44px 6px 6px}
+.grid.list .th{width:56px;flex:none;border-radius:8px}.grid.list .ic{font-size:28px}
+.grid.list .nm{padding:0;flex:1}.grid.list .meta{padding:0;flex:none;max-width:45%}
+.grid.list .mn{top:50%;transform:translateY(-50%)}
+.msg{grid-column:1/-1;color:var(--mut);padding:30px 10px;text-align:center}
+#viewer{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#vbar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#0b0e13}
+#vname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#vstage img,#vstage video{max-width:100%;max-height:100%;object-fit:contain}
+#vstage video{width:100%;height:100%;background:#000}
+.nav{position:absolute;top:50%;transform:translateY(-50%);background:#0009;font-size:22px;padding:14px 12px}
+#vp{left:6px}#vn{right:6px}
+.aud{text-align:center;font-size:60px}.aud div{font-size:16px;margin:12px}
+#modal{position:fixed;inset:0;background:#000a;z-index:30;display:grid;place-items:center}
+.box{background:var(--card);border-radius:14px;padding:18px;width:min(92vw,430px);max-height:88vh;overflow:auto}
+.box h3{margin:0 0 10px;word-break:break-word}.box p{margin:6px 0}
+.box input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.col{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mut{color:var(--mut)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#prog{position:fixed;right:10px;bottom:10px;width:min(300px,90vw);z-index:15;display:flex;flex-direction:column;gap:6px}
+.pi{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:13px}.pi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi.done .bar b{background:var(--ok)}.pi.fail .bar b{background:var(--bad)}
+.pi.busy .bar b{width:35%;animation:sl 1.1s infinite alternate ease-in-out}
+@keyframes sl{from{margin-left:0}to{margin-left:65%}}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:10px;z-index:50;max-width:90vw}
+#login{position:fixed;inset:0;background:var(--bg);z-index:40;display:grid;place-items:center}
+#login .box{text-align:center}
+#drop{position:fixed;inset:0;border:4px dashed var(--ac);background:#f2b24c22;z-index:25;display:grid;place-items:center;font-size:22px;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">☁ Cloud Lite</div>
+  <input id="q" type="search" placeholder="Search files, then press Enter">
+  <button id="bUp" class="pri">⬆ Upload</button>
+  <button id="bNew">＋ Folder</button>
+  <button id="bDev" aria-label="Devices and settings">⚙</button>
+</header>
+<div id="tabs"></div>
+<div id="store"></div>
+<div id="cats"></div>
+<div id="chips"></div>
+<div id="crumb"></div>
+<div id="tools">
+  <select id="fl" aria-label="Filter"><option value="all">All</option><option value="image">Photos</option><option value="video">Videos</option><option value="audio">Audio</option><option value="other">Other</option></select>
+  <select id="so" aria-label="Sort"><option value="name">Name</option><option value="date">Newest</option><option value="size">Largest</option></select>
+  <button id="bView">☰ List</button>
+  <button id="bRef">⟳</button>
+</div>
+<main id="grid" class="grid"></main>
+<input type="file" id="file" multiple hidden>
+
+<div id="viewer" hidden>
+  <div id="vbar"><div id="vname"></div><a class="btn" id="vdl" href="#">⬇</a><a class="btn" id="vraw" href="#" target="_blank">↗ Open raw</a><button id="vx">✕</button></div>
+  <div id="vstage"></div>
+  <button class="nav" id="vp">◀</button><button class="nav" id="vn">▶</button>
+</div>
+<div id="prog"></div>
+<div id="modal" hidden></div>
+<div id="drop" hidden>Drop files to upload</div>
+<div id="login" hidden>
+  <div class="box"><h3>☁ Cloud Lite</h3><p class="mut">Enter the password you set in the app.</p>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <p id="lerr" class="bad"></p><div class="row"><button id="lgo" class="pri">Open</button></div></div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+let TOKEN=localStorage.getItem('cl_t')||'';
+const sp=new URLSearchParams(location.search);
+if(sp.get('t')){TOKEN=sp.get('t');localStorage.setItem('cl_t',TOKEN);history.replaceState(null,'',location.pathname+location.hash)}
+let devs=[],cur={dev:'all',path:''},items=[],view=[],filter='all',sort='name',mode=localStorage.getItem('cl_m')||'grid';
+let vlist=[],vi=0,pushed=false,upq=[],active=0,cat=null,MULTI=false;
+const ICON={dir:'📁',image:'🖼️',video:'🎬',audio:'🎵',doc:'📄',other:'📄'};
+const CATS=[['image','🖼️','Photos'],['video','🎬','Videos'],['audio','🎵','Music'],['doc','📄','Documents']];
+const CATNAME={image:'Photos',video:'Videos',audio:'Music',doc:'Documents'};
+const ME={base:''};
+const grid=$('#grid');
+const MEDIA=['image','video','audio'];
+
+function U(d,ep,p){p=Object.assign({},p||{},{t:TOKEN});return d.base+'/api/'+ep+'?'+Object.keys(p).map(k=>k+'='+enc(p[k])).join('&')}
+async function J(url,opt,ms){
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),ms||8000);
+  try{
+    const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));
+    if(r.status===401){const e=new Error('auth');e.auth=true;throw e}
+    if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();if(j.error)m+=': '+j.error}catch(_){}throw new Error(m)}
+    return await r.json();
+  }finally{clearTimeout(to)}
+}
+function fmt(n){if(n<1024)return n+' B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<3);return n.toFixed(n<10?1:0)+' '+u[i]}
+function ago(ms){return new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function toast(t){const e=$('#toast')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'toast'}));e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
+const dev=()=>devs.find(d=>d.id===cur.dev)||devs[0];
+const scope=()=>cur.dev==='all'?devs.filter(d=>d.online!==false):[dev()];
+const isCat=()=>cur.path.startsWith('@');
+function resetCounts(){devs.forEach(d=>d.counts=null)}
+
+/* ---------- modal ---------- */
+function modal(html){const m=$('#modal');m.innerHTML='<div class="box">'+html+'</div>';m.hidden=false;m.onclick=e=>{if(e.target===m)m.hidden=true};return m.firstChild}
+function closeModal(){$('#modal').hidden=true}
+function ask(title,val){
+  return new Promise(res=>{
+    const b=modal(`<h3>${esc(title)}</h3>${val===null?'':'<input id="ai" value="'+esc(val)+'">'}<div class="row"><button id="ac">Cancel</button><button id="ao" class="pri">OK</button></div>`);
+    const i=b.querySelector('#ai');if(i){i.focus();i.select()}
+    const fin=v=>{closeModal();res(v)};
+    b.querySelector('#ac').onclick=()=>fin(null);
+    b.querySelector('#ao').onclick=()=>fin(i?i.value.trim():true);
+    if(i)i.onkeydown=e=>{if(e.key==='Enter')fin(i.value.trim())};
+  });
+}
+function pickDev(list,title){
+  if(list.length<2)return Promise.resolve(list[0]||null);
+  return new Promise(res=>{
+    const b=modal(`<h3>${esc(title)}</h3><div class="col">${list.map((d,i)=>`<button data-k="${i}">${esc(d.name)}</button>`).join('')}<button id="pc">Cancel</button></div>`);
+    b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{closeModal();res(list[+x.dataset.k])});
+    b.querySelector('#pc').onclick=()=>{closeModal();res(null)};
+  });
+}
+
+/* ---------- login / boot ---------- */
+function showLogin(){$('#login').hidden=false;$('#pw').focus()}
+async function doLogin(){
+  try{
+    const r=await fetch('/api/login',{method:'POST',body:JSON.stringify({password:$('#pw').value})});
+    if(r.ok){const j=await r.json();TOKEN=j.token;localStorage.setItem('cl_t',TOKEN);$('#login').hidden=true;$('#lerr').textContent='';boot()}
+    else $('#lerr').textContent='Wrong password';
+  }catch(e){$('#lerr').textContent='Cannot reach this phone'}
+}
+$('#lgo').onclick=doLogin;
+$('#pw').onkeydown=e=>{if(e.key==='Enter')doLogin()};
+
+async function loadDevices(){
+  const info=await J('/api/info');
+  const pr=await J(U(ME,'peers'));
+  const old=devs;
+  devs=[Object.assign({base:'',self:true},info)];
+  pr.peers.forEach(p=>devs.push({id:p.id,name:p.name,base:'http://'+p.host+':'+p.port,host:p.host,self:false}));
+  devs.forEach(d=>{const o=old.find(x=>x.id===d.id);if(o&&o.counts)d.counts=o.counts});
+  renderTabs();
+  await Promise.all(devs.map(async d=>{
+    try{const i=await J(d.base+'/api/info',{},3000);Object.assign(d,i,{online:true})}catch(e){d.online=false}
+    renderTabs();
+  }));
+}
+async function boot(){
+  try{await loadDevices()}
+  catch(e){if(e.auth){showLogin();return}grid.innerHTML='<p class="msg">Cannot reach this phone: '+esc(e.message)+'</p>';return}
+  route();
+}
+
+/* ---------- tabs / nav ---------- */
+function renderTabs(){
+  let h=`<button class="tab ${cur.dev==='all'?'on':''}" data-d="all">🗂 All phones</button>`;
+  h+=devs.map(d=>`<button class="tab ${d.id===cur.dev?'on':''}" data-d="${esc(d.id)}"><i class="dot ${d.online===true?'ok':d.online===false?'bad':''}"></i>${esc(d.name)}</button>`).join('');
+  $('#tabs').innerHTML=h;
+  const sc=cur.dev==='all'?devs.filter(d=>d.total):[dev()].filter(d=>d&&d.total);
+  if(sc.length){
+    const total=sc.reduce((a,d)=>a+d.total,0),free=sc.reduce((a,d)=>a+d.free,0),used=total-free;
+    $('#store').innerHTML=`<div class="bar"><b style="width:${Math.round(used/total*100)}%"></b></div>${cur.dev==='all'?'Combined ('+sc.length+' phone'+(sc.length>1?'s':'')+'): ':''}${fmt(used)} used, ${fmt(free)} free of ${fmt(total)}`;
+  }else $('#store').innerHTML='';
+}
+function renderCats(){
+  const sc=scope(),a=isCat()?cur.path.slice(1):'';
+  $('#cats').innerHTML=CATS.map(([t,i,n])=>{
+    const known=sc.some(d=>d.counts),c=sc.reduce((s,d)=>s+((d.counts||{})[t]||0),0);
+    return `<button class="cat ${a===t?'on':''}" data-c="${t}"><b>${i}</b>${n}<small>${known?c.toLocaleString():'…'}</small></button>`;
+  }).join('');
+}
+async function loadCounts(){
+  const sc=scope();
+  await Promise.all(sc.map(async d=>{if(d.counts)return;try{d.counts=await J(U(d,'counts'),{},20000)}catch(e){}}));
+  renderCats();
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d,'')};
+$('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)go(cur.dev,'@'+b.dataset.c)};
+const CH=['DCIM','Pictures','Movies','Download','Music','Documents'];
+$('#chips').innerHTML='<button data-p="">🏠 Home</button>'+CH.map(c=>`<button data-p="${c}">📁 ${c}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(cur.dev,b.dataset.p)};
+$('#crumb').onclick=e=>{const a=e.target.closest('[data-p]');if(a)go(cur.dev,a.dataset.p)};
+function go(id,path){location.hash=enc(id+'|'+(path||''))}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('|');
+  let id=i<0?'all':(h.slice(0,i)||'all'),p=i<0?'':h.slice(i+1);
+  if(id!=='all'&&!devs.find(d=>d.id===id))id='all';
+  cur={dev:id,path:p.replace(/^\/+|\/+$/g,'')};
+  renderTabs();openFolder();
+}
+window.addEventListener('hashchange',()=>{closeViewer(true);if(devs.length)route()});
+window.addEventListener('popstate',()=>{if(!$('#viewer').hidden)closeViewer(true)});
+function setCrumb(){
+  const who=cur.dev==='all'?'All phones':esc(dev().name);
+  if(isCat()){$('#crumb').innerHTML='<a data-p="">'+who+'</a> › '+CATNAME[cur.path.slice(1)];return}
+  const parts=cur.path?cur.path.split('/'):[];let acc='';
+  $('#crumb').innerHTML='<a data-p="">'+who+'</a>'+parts.map(s=>{acc+=(acc?'/':'')+s;return ' › <a data-p="'+esc(acc)+'">'+esc(s)+'</a>'}).join('');
+}
+
+/* ---------- folders (merged across phones) ---------- */
+function merge(ok){
+  const dirs=new Map(),files=[];
+  ok.forEach(({d,items})=>items.forEach(x=>{
+    if(x.dir){const m=dirs.get(x.name);if(m){m.devs.push(d);m.mtime=Math.max(m.mtime,x.mtime)}else dirs.set(x.name,Object.assign(x,{dev:d,devs:[d]}))}
+    else files.push(Object.assign(x,{dev:d}));
+  }));
+  return [...dirs.values(),...files];
+}
+async function openFolder(){
+  cat=null;setCrumb();renderCats();loadCounts();
+  $('#q').value='';
+  const c=isCat();
+  $('#fl').hidden=$('#so').hidden=c;
+  if(c)return openCategory(cur.path.slice(1));
+  grid.className='grid '+mode;grid.innerHTML='<p class="msg">Loading…</p>';
+  const sc=scope();MULTI=sc.length>1;
+  const res=await Promise.all(sc.map(async d=>{try{const r=await J(U(d,'list',{path:cur.path}),{},20000);return {d,items:r.items}}catch(e){return {d,err:e}}}));
+  const ok=res.filter(x=>x.items);
+  if(!ok.length){
+    const e=res[0]&&res[0].err;
+    if(e&&e.auth&&sc[0].self){showLogin();return}
+    if(e&&e.auth){grid.innerHTML='<p class="msg">This phone uses a different password. Set the same password on both phones.</p>';return}
+    grid.innerHTML='<p class="msg">'+(e&&String(e.message).includes('404')?'Folder not found.':'Could not load. Is the phone on and Cloud Lite running?')+'</p>';return;
+  }
+  items=merge(ok);render();
+}
+function render(src){
+  let v=(src||items).slice();
+  if(filter!=='all')v=v.filter(x=>x.dir||x.type===filter);
+  v.sort((a,b)=>(b.dir-a.dir)||(sort==='date'?b.mtime-a.mtime:sort==='size'?b.size-a.size:a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'})));
+  view=v;grid.className='grid '+mode;
+  grid.innerHTML=v.length?v.map(card).join(''):'<p class="msg">Nothing here yet. Tap Upload to add files.</p>';
+}
+function card(x,i){
+  const d=x.dev;
+  const th=(x.type==='image'||x.type==='video')?`<img loading="lazy" src="${U(d,'thumb',{path:x.path})}" alt="">`:`<span class="ic">${ICON[x.type]||'📄'}</span>`;
+  const badge=MULTI&&!x.dir?' · '+esc(d.name):'';
+  const meta=x.dir?'Folder'+(x.devs&&x.devs.length>1?' · '+x.devs.length+' phones':''):fmt(x.size)+' · '+ago(x.mtime)+badge;
+  return `<div class="it" data-i="${i}"><button class="main"><div class="th">${th}${x.type==='video'?'<em>▶</em>':''}</div><div class="nm">${esc(x.name)}</div><div class="meta">${meta}</div></button><button class="mn" data-m="1" aria-label="More">⋮</button></div>`;
+}
+grid.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.parentNode.innerHTML='<span class="ic">🖼️</span>'},true);
+grid.addEventListener('click',e=>{
+  const it=e.target.closest('.it');if(!it)return;
+  const x=view[+it.dataset.i];
+  if(e.target.closest('[data-m]'))menu(x);else act(x);
+});
+function act(x){
+  if(x.dir)return go(cur.dev,x.path);
+  if(MEDIA.includes(x.type))return openViewer(x);
+  location.href=U(x.dev,'file',{path:x.path,dl:1});
+}
+
+/* ---------- categories (Photos / Videos / Music / Documents) ---------- */
+async function openCategory(t){
+  const sc=scope();MULTI=sc.length>1;
+  const my=cat={type:t,devs:sc.map(d=>({d,off:0,done:false,last:Infinity})),all:[],busy:false,target:0};
+  grid.className='grid '+mode;grid.innerHTML='<p class="msg">Loading '+CATNAME[t]+'…</p>';
+  await moreCat();
+  if(my!==cat)return;
+}
+function catVisible(){
+  const pend=cat.devs.filter(s=>!s.done);
+  const th=pend.length?Math.max(...pend.map(s=>s.last)):-Infinity;
+  return cat.all.slice().sort((a,b)=>b.mtime-a.mtime).filter(x=>x.mtime>=th);
+}
+async function fetchPage(my,s){
+  try{
+    const r=await J(U(s.d,'media',{type:my.type,offset:s.off,limit:120}),{},25000);
+    r.items.forEach(x=>x.dev=s.d);
+    my.all.push(...r.items);
+    s.off=r.next;
+    if(r.items.length)s.last=r.items[r.items.length-1].mtime;
+    if(s.off>=r.total)s.done=true;
+  }catch(e){s.done=true;if(e.auth&&s.d.self)showLogin()}
+}
+async function moreCat(){
+  const my=cat;if(!my||my.busy)return;
+  my.busy=true;my.target+=60;
+  while(my===cat){
+    const pend=my.devs.filter(s=>!s.done);
+    if(!pend.length||catVisible().length>=my.target)break;
+    await Promise.all(pend.map(s=>fetchPage(my,s)));
+  }
+  my.busy=false;
+  if(my===cat)renderCat();
+}
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&cat&&!cat.busy)moreCat()},{rootMargin:'700px'});
+function renderCat(){
+  const v=catVisible(),more=cat.devs.some(s=>!s.done);
+  view=v;
+  grid.innerHTML=(v.length?v.map(card).join(''):'<p class="msg">No '+CATNAME[cat.type].toLowerCase()+' found.</p>')+(more?'<div id="sent" class="msg">Loading more…</div>':'');
+  io.disconnect();const s=$('#sent');if(s)io.observe(s);
+}
+
+/* ---------- item menu / actions ---------- */
+async function mut(d,ep,p){try{await J(U(d,ep,p),{method:'POST'});resetCounts();openFolder()}catch(e){toast('Failed: '+e.message)}}
+function menu(x){
+  const d=x.dev;
+  const others=devs.filter(o=>o!==d&&o.online!==false);
+  const merged=x.devs&&x.devs.length>1;
+  const b=modal(`<h3>${esc(x.name)}</h3><p class="mut">${esc(d.name)}</p><div class="col">${x.dir?'':'<a class="btn" href="'+U(d,'file',{path:x.path,dl:1})+'">⬇ Download</a>'}${others.length?'<button id="m5">📋 Copy to another phone</button><button id="m6">➡️ Move to another phone</button>':''}${merged?'':'<button id="m2">✏️ Rename</button><button id="m3" class="bad">🗑 Delete</button>'}<button id="m4">Close</button></div>`);
+  b.querySelector('#m4').onclick=closeModal;
+  if(!merged){
+    b.querySelector('#m2').onclick=async()=>{closeModal();const n=await ask('Rename',x.name);if(n&&n!==x.name)mut(d,'rename',{path:x.path,name:n})};
+    b.querySelector('#m3').onclick=async()=>{closeModal();const o=await ask('Delete "'+x.name+'"? This cannot be undone.',null);if(o)mut(d,'delete',{path:x.path})};
+  }
+  if(others.length){
+    b.querySelector('#m5').onclick=()=>{closeModal();xfer(x,false)};
+    b.querySelector('#m6').onclick=()=>{closeModal();xfer(x,true)};
+  }
+}
+async function xfer(x,move){
+  const src=x.dev,others=devs.filter(d=>d!==src&&d.online!==false);
+  const dst=await pickDev(others,(move?'Move':'Copy')+' to which phone?');if(!dst)return;
+  const parent=x.path.includes('/')?x.path.slice(0,x.path.lastIndexOf('/')):'';
+  const dest=await ask((move?'Move':'Copy')+' "'+x.name+'" to this folder on '+dst.name+':',parent);if(dest===null)return;
+  const host=src.self?src.ip:src.host;
+  if(!host){toast('This phone has no Wi-Fi address');return}
+  const id='x'+Date.now();
+  $('#prog').insertAdjacentHTML('beforeend',`<div class="pi busy" id="${id}"><span>${move?'Moving':'Copying'} ${esc(x.name)} → ${esc(dst.name)}</span><div class="bar"><b></b></div></div>`);
+  try{await J(U(dst,'pull',{host,port:src.port||8080,path:x.path,dest,move:move?1:0}),{method:'POST'},7200000);toast(move?'Moved':'Copied')}
+  catch(e){toast('Failed: '+(e.auth?'passwords differ on the two phones':e.message))}
+  const el=document.getElementById(id);if(el)el.remove();
+  resetCounts();openFolder();
+}
+
+/* ---------- toolbar ---------- */
+$('#fl').onchange=e=>{filter=e.target.value;render()};
+$('#so').onchange=e=>{sort=e.target.value;render()};
+function setModeBtn(){$('#bView').textContent=mode==='grid'?'☰ List':'▦ Grid'}
+$('#bView').onclick=()=>{mode=mode==='grid'?'list':'grid';localStorage.setItem('cl_m',mode);setModeBtn();grid.className='grid '+mode}
+setModeBtn();
+$('#bRef').onclick=()=>{resetCounts();loadDevices().then(()=>openFolder()).catch(()=>openFolder())};
+async function target(){
+  const d=cur.dev==='all'?await pickDev(devs.filter(x=>x.online!==false),'Which phone?'):dev();
+  if(!d)return null;
+  return {d,path:isCat()?'Download':cur.path};
+}
+$('#bNew').onclick=async()=>{
+  const t=await target();if(!t)return;
+  const n=await ask('New folder name on '+t.d.name,'');if(!n)return;
+  try{await J(U(t.d,'mkdir',{path:t.path,name:n}),{method:'POST'});openFolder()}catch(e){toast('Failed: '+e.message)}
+};
+$('#q').addEventListener('keydown',async e=>{
+  if(e.key!=='Enter')return;const t=e.target.value.trim();
+  if(t.length<2){openFolder();return}
+  const sc=scope();MULTI=sc.length>1;cat=null;
+  grid.innerHTML='<p class="msg">Searching…</p>';
+  const res=await Promise.all(sc.map(async d=>{try{const r=await J(U(d,'search',{q:t}),{},15000);r.items.forEach(x=>x.dev=d);return r.items}catch(er){return []}}));
+  render([].concat(...res));
+  $('#crumb').innerHTML='Results for “'+esc(t)+'”';
+});
+
+/* ---------- viewer ---------- */
+function openViewer(x){
+  vlist=view.filter(y=>MEDIA.includes(y.type));vi=vlist.findIndex(y=>y===x);
+  if(vi<0){vlist=[x];vi=0}
+  $('#viewer').hidden=false;history.pushState({v:1},'');pushed=true;showV();
+}
+function showV(){
+  const x=vlist[vi],d=x.dev,src=U(d,'file',{path:x.path});let h='';
+  if(x.type==='image')h=`<img src="${src}" alt="">`;
+  else if(x.type==='video')h=`<video src="${src}" controls autoplay playsinline preload="auto"></video>`;
+  else h=`<div class="aud">🎵<div>${esc(x.name)}</div><audio src="${src}" controls autoplay></audio></div>`;
+  $('#vstage').innerHTML=h;
+  const im=$('#vstage img');
+  if(im)im.onerror=()=>{im.onerror=null;im.src=U(d,'thumb',{path:x.path,s:1600})};
+  $('#vname').textContent=x.name+'  ('+(vi+1)+'/'+vlist.length+')';
+  $('#vdl').href=U(d,'file',{path:x.path,dl:1});$('#vraw').href=src;
+  $('#vp').hidden=$('#vn').hidden=vlist.length<2;
+}
+function stepV(n){if(vlist.length<2)return;vi=(vi+n+vlist.length)%vlist.length;showV()}
+function closeViewer(fromPop){
+  const v=$('#viewer');if(v.hidden)return;
+  v.hidden=true;$('#vstage').innerHTML='';
+  const was=pushed;pushed=false;
+  if(!fromPop&&was)history.back();
+}
+$('#vx').onclick=()=>closeViewer(false);
+$('#vp').onclick=()=>stepV(-1);$('#vn').onclick=()=>stepV(1);
+document.addEventListener('keydown',e=>{
+  if(!$('#modal').hidden&&e.key==='Escape'){closeModal();return}
+  if($('#viewer').hidden)return;
+  if(e.key==='ArrowLeft')stepV(-1);else if(e.key==='ArrowRight')stepV(1);else if(e.key==='Escape')closeViewer(false);
+});
+let tx=0;
+$('#vstage').addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX},{passive:true});
+$('#vstage').addEventListener('touchend',e=>{
+  if(e.target.tagName==='VIDEO'||e.target.tagName==='AUDIO')return;
+  const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>70)stepV(dx<0?1:-1);
+},{passive:true});
+
+/* ---------- upload ---------- */
+$('#bUp').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{up([...e.target.files]);e.target.value=''};
+async function up(files){
+  const t=await target();if(!t)return;
+  if(isCat())toast('Uploading to the Download folder on '+t.d.name);
+  files.forEach(f=>{
+    const id='u'+Math.random().toString(36).slice(2);
+    upq.push({f,d:t.d,path:t.path,id});
+    $('#prog').insertAdjacentHTML('beforeend',`<div class="pi" id="${id}"><span>${esc(f.name)}</span><div class="bar"><b style="width:0"></b></div></div>`);
+  });
+  pump();
+}
+function pump(){
+  while(active<2&&upq.length){
+    const j=upq.shift();active++;
+    send(j).then(ok=>{
+      active--;
+      const el=document.getElementById(j.id);
+      if(el){el.classList.add(ok?'done':'fail');setTimeout(()=>el.remove(),ok?2500:8000)}
+      if(!upq.length&&!active){resetCounts();openFolder()}
+      pump();
+    });
+  }
+}
+function send(j){
+  return new Promise(res=>{
+    const x=new XMLHttpRequest();
+    x.open('POST',U(j.d,'upload',{path:j.path,name:j.f.name}));
+    x.upload.onprogress=e=>{const el=document.querySelector('#'+j.id+' b');if(el&&e.lengthComputable)el.style.width=(e.loaded/e.total*100)+'%'};
+    x.onload=()=>res(x.status===200);x.onerror=()=>res(false);
+    x.send(j.f);
+  });
+}
+let dc=0;
+window.addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').hidden=false});
+window.addEventListener('dragleave',e=>{dc=Math.max(0,dc-1);if(!dc)$('#drop').hidden=true});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;if(e.dataTransfer&&e.dataTransfer.files.length)up([...e.dataTransfer.files])});
+
+/* ---------- devices panel ---------- */
+function devPanel(){
+  const me=devs[0]||{};
+  const peers=devs.filter(d=>!d.self);
+  const b=modal(`<h3>Devices</h3>
+    <p class="mut">Open this on a laptop or TV browser:</p><p><b>http://${esc(me.ip||'?')}:${me.port||8080}</b></p>
+    <div>${peers.map(p=>`<div class="prow"><span>${esc(p.name)}<br><small class="mut">${esc(p.host)}</small></span><button data-r="${esc(p.id)}" class="bad">Remove</button></div>`).join('')||'<p class="mut">No other phones added yet.</p>'}</div>
+    <div class="col"><button id="d1" class="pri">🔍 Find phones on Wi-Fi</button><button id="d2">＋ Add by IP address</button>${window.Android?'<button id="d3">⚙ App settings</button><button id="d4">🔋 Keep running in background</button>':''}<button id="d5">Close</button></div>`);
+  b.querySelector('#d5').onclick=closeModal;
+  b.querySelector('#d1').onclick=async e=>{
+    e.target.textContent='Scanning…';e.target.disabled=true;
+    try{const r=await J(U(ME,'scan'),{method:'POST'},30000);await loadDevices();toast(r.found?r.found+' phone(s) found':'No other phone found');devPanel();openFolder()}
+    catch(er){toast('Scan failed');closeModal()}
+  };
+  b.querySelector('#d2').onclick=async()=>{
+    closeModal();const ip=await ask('IP address of the other phone','192.168.');
+    if(!ip)return;
+    try{await J(U(ME,'peers/add',{host:ip}),{method:'POST'},8000);await loadDevices();toast('Phone added');openFolder()}
+    catch(er){toast('Could not reach that phone. Is Cloud Lite open on it?')}
+  };
+  b.querySelectorAll('[data-r]').forEach(x=>x.onclick=async()=>{
+    try{await J(U(ME,'peers/remove',{id:x.dataset.r}),{method:'POST'});await loadDevices();if(cur.dev===x.dataset.r)go('all','');devPanel()}catch(er){toast('Failed')}
+  });
+  if(window.Android){
+    b.querySelector('#d3').onclick=()=>{closeModal();window.Android.settings()};
+    b.querySelector('#d4').onclick=()=>window.Android.battery();
+  }
+}
+$('#bDev').onclick=devPanel;
+
+boot();
+})();
+</script>
+</body>
+</html>
